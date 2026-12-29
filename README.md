@@ -4,7 +4,7 @@ A complete inventory management web app: user accounts, per-user product
 catalogue, stock in/out tracking with a full movement history, and
 automatic low-stock alerts — with a mobile-first UI that works from any phone.
 
-**Live demo:** _deploy link goes here after Render setup (see below)_
+**Live demo:** https://inventory-manager-mqzz.onrender.com
 **Demo login:** `demo@inventory.app` / `demo1234` (or tap "Try the demo")
 
 ## Features
