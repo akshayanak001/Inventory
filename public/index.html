@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inventory Manager</title>
+<meta name="description" content="Track products, stock movements and low-stock alerts.">
+<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">📦 Inventory Manager</div>
+  <div id="userBox" class="user-box hidden">
+    <span id="userName"></span>
+    <button id="logoutBtn" class="btn btn-ghost btn-small">Log out</button>
+  </div>
+</header>
+
+<main class="container">
+  <!-- ============ AUTH VIEW ============ -->
+  <section id="authView" class="hidden">
+    <div class="hero">
+      <h1>Know your stock.<br>Never run out.</h1>
+      <p>Track products, record every stock in/out, and get alerted before items run low.</p>
+    </div>
+    <div class="card auth-card">
+      <div class="tabs">
+        <button id="tabLogin" class="tab active">Log in</button>
+        <button id="tabRegister" class="tab">Register</button>
+      </div>
+      <form id="authForm" novalidate>
+        <label id="nameField" class="field hidden">Name
+          <input id="authName" type="text" autocomplete="name" placeholder="Your name">
+        </label>
+        <label class="field">Email
+          <input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+        </label>
+        <label class="field">Password
+          <input id="authPassword" type="password" autocomplete="current-password" placeholder="••••••••" required>
+        </label>
+        <p id="authError" class="error hidden"></p>
+        <button id="authSubmit" class="btn btn-primary btn-block" type="submit">Log in</button>
+      </form>
+      <button id="demoBtn" class="btn btn-block btn-demo">▶ Try the demo — one tap</button>
+      <p class="muted center">Demo: demo@inventory.app / demo1234</p>
+    </div>
+  </section>
+
+  <!-- ============ APP VIEW ============ -->
+  <section id="appView" class="hidden">
+    <div id="statsGrid" class="stats-grid"></div>
+
+    <div id="lowStockBanner" class="alert hidden"></div>
+
+    <div class="toolbar">
+      <input id="searchInput" type="search" placeholder="🔍 Search name, SKU, supplier…">
+      <select id="categoryFilter"><option value="">All categories</option></select>
+      <select id="sortSelect">
+        <option value="recent">Newest</option>
+        <option value="name">Name A–Z</option>
+        <option value="quantity">Lowest stock</option>
+        <option value="value">Highest value</option>
+      </select>
+      <label class="check"><input type="checkbox" id="lowStockOnly"> Low stock only</label>
+    </div>
+
+    <div class="section-head">
+      <h2>Products</h2>
+      <button id="addBtn" class="btn btn-primary btn-small">+ Add product</button>
+    </div>
+    <div id="productList" class="product-list"></div>
+    <p id="emptyState" class="muted center hidden">No products match. Add your first product!</p>
+
+    <div class="section-head"><h2>Recent stock movements</h2></div>
+    <div id="movementList" class="movement-list"></div>
+  </section>
+</main>
+
+<!-- ============ PRODUCT DIALOG ============ -->
+<dialog id="productDialog">
+  <form id="productForm" method="dialog" novalidate>
+    <h3 id="productDialogTitle">Add product</h3>
+    <label class="field">Name *
+      <input id="pName" required placeholder="e.g. Wireless Mouse"></label>
+    <div class="row">
+      <label class="field">SKU
+        <input id="pSku" placeholder="ELEC-001"></label>
+      <label class="field">Category
+        <input id="pCategory" placeholder="Electronics" list="categoryList">
+        <datalist id="categoryList"></datalist></label>
+    </div>
+    <div class="row">
+      <label class="field" id="quantityField">Opening quantity
+        <input id="pQuantity" type="number" min="0" step="1" value="0"></label>
+      <label class="field">Price (₹)
+        <input id="pPrice" type="number" min="0" step="0.01" value="0"></label>
+      <label class="field">Reorder level
+        <input id="pReorder" type="number" min="0" step="1" value="5"></label>
+    </div>
+    <label class="field">Supplier
+      <input id="pSupplier" placeholder="Supplier name"></label>
+    <p class="muted small" id="quantityHint">Stock changes after creation are recorded via Stock in/out, so history stays complete.</p>
+    <p id="productError" class="error hidden"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+      <button type="submit" class="btn btn-primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ============ STOCK DIALOG ============ -->
+<dialog id="stockDialog">
+  <form id="stockForm" method="dialog" novalidate>
+    <h3 id="stockTitle">Adjust stock</h3>
+    <p class="muted" id="stockCurrent"></p>
+    <div class="segmented" id="stockType">
+      <button type="button" data-type="in" class="seg active">⬇ Stock in</button>
+      <button type="button" data-type="out" class="seg">⬆ Stock out</button>
+      <button type="button" data-type="adjust" class="seg">✏️ Set exact</button>
+    </div>
+    <label class="field"><span id="amountLabel">Units received</span>
+      <input id="stockAmount" type="number" min="0" step="1" value="1" required></label>
+    <label class="field">Note (optional)
+      <input id="stockNote" placeholder="e.g. Supplier delivery / Sold 3 units"></label>
+    <p id="stockError" class="error hidden"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+      <button type="submit" class="btn btn-primary">Apply</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast hidden"></div>
+<script src="/app.js"></script>
+</body>
+</html>
