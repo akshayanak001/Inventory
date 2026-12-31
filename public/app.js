@@ -40,6 +40,8 @@ function showAuth() {
   $('appView').classList.add('hidden');
   $('userBox').classList.add('hidden');
   $('pillNav').classList.add('hidden');
+  // Rail section buttons only work inside the app; don't show dead controls.
+  document.querySelector('.rail-nav').classList.add('hidden');
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 function showApp() {
@@ -47,6 +49,7 @@ function showApp() {
   $('appView').classList.remove('hidden');
   $('userBox').classList.remove('hidden');
   $('pillNav').classList.remove('hidden');
+  document.querySelector('.rail-nav').classList.remove('hidden');
   // Login/demo is tapped far down the auth page; don't land mid-dashboard.
   window.scrollTo({ top: 0, behavior: 'instant' });
   $('userName').textContent = state.user.name;
@@ -158,7 +161,7 @@ function renderStats(dash) {
       <div class="sub">${s.low_stock_count ? '<b>● Needs attention</b>' : 'All levels healthy'}</div></div>`;
   const banner = $('lowStockBanner');
   if (s.low_stock_count > 0) {
-    banner.textContent = `⚠️ ${s.low_stock_count} item(s) at or below reorder level: ` +
+    banner.textContent = `⚠️ ${s.low_stock_count} ${s.low_stock_count === 1 ? 'item' : 'items'} at or below reorder level: ` +
       dash.low_stock.map((p) => `${p.name} (${p.quantity})`).join(', ');
     banner.classList.remove('hidden');
   } else banner.classList.add('hidden');
