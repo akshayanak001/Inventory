@@ -39,20 +39,25 @@ function showAuth() {
   $('authView').classList.remove('hidden');
   $('appView').classList.add('hidden');
   $('userBox').classList.add('hidden');
+  $('pillNav').classList.add('hidden');
+  window.scrollTo({ top: 0, behavior: 'instant' });
 }
 function showApp() {
   $('authView').classList.add('hidden');
   $('appView').classList.remove('hidden');
   $('userBox').classList.remove('hidden');
+  $('pillNav').classList.remove('hidden');
+  // Login/demo is tapped far down the auth page; don't land mid-dashboard.
+  window.scrollTo({ top: 0, behavior: 'instant' });
   $('userName').textContent = state.user.name;
   $('userAvatar').textContent = (state.user.name || '?').trim().charAt(0).toUpperCase();
 }
 
-// Pill nav scrolls to each dashboard section (single-page app, no routes).
-document.querySelectorAll('#pillNav .pill').forEach((pill) => {
+// Pill nav + icon rail scroll to each dashboard section (single-page app).
+document.querySelectorAll('#pillNav .pill, .rail-item[data-target]').forEach((pill) => {
   pill.onclick = () => {
-    document.querySelectorAll('#pillNav .pill').forEach((p) =>
-      p.classList.toggle('active', p === pill));
+    document.querySelectorAll('#pillNav .pill, .rail-item[data-target]').forEach((p) =>
+      p.classList.toggle('active', p.dataset.target === pill.dataset.target));
     const target = $(pill.dataset.target);
     if (target && !$('appView').classList.contains('hidden')) {
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -186,7 +191,7 @@ function renderProducts() {
         <span class="thumb" aria-hidden="true">${esc((p.name || '?').trim().charAt(0).toUpperCase())}</span>
         <div>
           <h3>${esc(p.name)}</h3>
-          <div class="sku-line">${p.sku ? `SKU: ${esc(p.sku)}` : 'No SKU'}${p.supplier ? ` · ${esc(p.supplier)}` : ''}</div>
+          <div class="sku-line" title="${esc(`${p.sku ? `SKU: ${p.sku}` : 'No SKU'}${p.supplier ? ` · ${p.supplier}` : ''}`)}">${p.sku ? `SKU: ${esc(p.sku)}` : 'No SKU'}${p.supplier ? ` · ${esc(p.supplier)}` : ''}</div>
         </div>
       </div>
       <div class="cat-cell"><span class="cell-label">Category</span>${esc(p.category)}</div>
@@ -195,7 +200,7 @@ function renderProducts() {
         <div class="bar" aria-hidden="true"><i class="${st.cls}" style="width:${pct}%"></i></div>
       </div>
       <div class="price-cell"><span class="cell-label">Price</span>${money(p.price)}</div>
-      <div><span class="cell-label">Status</span><span class="badge ${st.cls}">${st.label}</span></div>
+      <div class="status-cell"><span class="cell-label">Status</span><span class="badge ${st.cls}">${st.label}</span></div>
       <div class="actions">
         <button class="btn btn-primary btn-small" data-stock="${p.id}">Stock in/out</button>
         <button class="btn btn-small" data-edit="${p.id}">Edit</button>

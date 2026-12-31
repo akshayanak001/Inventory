@@ -14,19 +14,15 @@
 
 <div class="shell">
   <!-- Icon rail (desktop) -->
-  <aside class="rail" aria-hidden="true">
-    <div class="rail-logo">
+  <aside class="rail">
+    <div class="rail-logo" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.7 21 7.5v9L12 21.3 3 16.5v-9Z"/><path d="m3 7.5 9 4.8 9-4.8M12 12.3v9"/></svg>
     </div>
-    <nav class="rail-nav">
-      <span class="rail-item active"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></span>
-      <span class="rail-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 10h8M8 14h5"/></svg></span>
-      <span class="rail-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.6 13.4 12 22 2 12V2h10Z"/><circle cx="7" cy="7" r="1.6" fill="currentColor" stroke="none"/></svg></span>
-      <span class="rail-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span>
+    <nav class="rail-nav" aria-label="Sections">
+      <button type="button" class="rail-item active" data-target="dashboardTop" aria-label="Dashboard" title="Dashboard"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></button>
+      <button type="button" class="rail-item" data-target="productsSection" aria-label="Products" title="Products"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 10h8M8 14h5"/></svg></button>
+      <button type="button" class="rail-item" data-target="movementsSection" aria-label="Movements" title="Movements"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></button>
     </nav>
-    <div class="rail-foot">
-      <span class="rail-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></span>
-    </div>
   </aside>
 
   <div class="main-col">
@@ -41,7 +37,7 @@
         </span>
       </div>
 
-      <nav class="pill-nav" id="pillNav" aria-label="Sections">
+      <nav class="pill-nav hidden" id="pillNav" aria-label="Sections">
         <button type="button" class="pill active" data-target="dashboardTop">Dashboard</button>
         <button type="button" class="pill" data-target="productsSection">Products</button>
         <button type="button" class="pill" data-target="movementsSection">Movements</button>
@@ -136,7 +132,7 @@
               <span class="panel-chip" id="productCount"></span>
             </div>
             <div class="table-head" aria-hidden="true">
-              <span>Product</span><span>Category</span><span>Stock</span><span>Price</span><span>Status</span><span></span>
+              <span>Product</span><span>Category</span><span>Stock</span><span>Price</span><span>Status</span>
             </div>
             <div id="productList" class="product-list"></div>
             <p id="emptyState" class="empty hidden">No products match.<br><span>Add your first product to get started.</span></p>
@@ -183,7 +179,7 @@
         <datalist id="categoryList"></datalist></label>
     </div>
     <div class="row">
-      <label class="field" id="quantityField">Opening quantity
+      <label class="field" id="quantityField">Opening qty
         <input id="pQuantity" type="number" min="0" step="1" value="0"></label>
       <label class="field">Price (₹)
         <input id="pPrice" type="number" min="0" step="0.01" value="0"></label>
