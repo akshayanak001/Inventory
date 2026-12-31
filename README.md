@@ -4,7 +4,7 @@ A complete inventory management web app: user accounts, per-user product
 catalogue, stock in/out tracking with a full movement history, and
 automatic low-stock alerts — with a mobile-first UI that works from any phone.
 
-**Live demo:** https://inventory-manager-mqzz.onrender.com
+**Live demo:** https://inventory-liard-mu-63.vercel.app
 **Demo login:** `demo@inventory.app` / `demo1234` (or tap "Try the demo")
 
 ## Features
