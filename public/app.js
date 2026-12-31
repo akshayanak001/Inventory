@@ -45,7 +45,20 @@ function showApp() {
   $('appView').classList.remove('hidden');
   $('userBox').classList.remove('hidden');
   $('userName').textContent = state.user.name;
+  $('userAvatar').textContent = (state.user.name || '?').trim().charAt(0).toUpperCase();
 }
+
+// Pill nav scrolls to each dashboard section (single-page app, no routes).
+document.querySelectorAll('#pillNav .pill').forEach((pill) => {
+  pill.onclick = () => {
+    document.querySelectorAll('#pillNav .pill').forEach((p) =>
+      p.classList.toggle('active', p === pill));
+    const target = $(pill.dataset.target);
+    if (target && !$('appView').classList.contains('hidden')) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+});
 
 // ---------- auth ----------
 function setAuthMode(mode) {
@@ -110,16 +123,34 @@ async function refresh() {
   renderStats(dash);
   renderCategories(list.categories);
   renderProducts();
+  renderOverview();
   renderMovements(dash.recent_movements);
 }
 
+const STAT_ICONS = {
+  box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.7 21 7.5v9L12 21.3 3 16.5v-9Z"/><path d="m3 7.5 9 4.8 9-4.8M12 12.3v9"/></svg>',
+  layers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg>',
+  value: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 7.5h7M8.5 11h7M9.5 7.5c3.5 0 3.5 3.5 0 3.5l4.5 5.5"/></svg>',
+  warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 22 20H2Z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg>',
+};
+
 function renderStats(dash) {
   const s = dash.stats;
+  const healthy = s.total_products - s.low_stock_count;
+  const healthyPct = s.total_products ? Math.round((healthy / s.total_products) * 100) : 100;
   $('statsGrid').innerHTML = `
-    <div class="stat"><div class="num">${s.total_products}</div><div class="label">Products</div></div>
-    <div class="stat"><div class="num">${s.total_units}</div><div class="label">Units in stock</div></div>
-    <div class="stat"><div class="num">${money(s.stock_value)}</div><div class="label">Stock value</div></div>
-    <div class="stat ${s.low_stock_count ? 'warn' : ''}"><div class="num">${s.low_stock_count}</div><div class="label">Low-stock items</div></div>`;
+    <div class="stat"><div class="stat-icon">${STAT_ICONS.box}</div>
+      <div class="label">Total Products</div><div class="num">${s.total_products}</div>
+      <div class="sub">across <b>${s.category_count}</b> ${s.category_count === 1 ? 'category' : 'categories'}</div></div>
+    <div class="stat"><div class="stat-icon">${STAT_ICONS.layers}</div>
+      <div class="label">Units in Stock</div><div class="num">${Number(s.total_units).toLocaleString('en-IN')}</div>
+      <div class="sub"><b>${healthyPct}%</b> of products healthy</div></div>
+    <div class="stat"><div class="stat-icon">${STAT_ICONS.value}</div>
+      <div class="label">Stock Value</div><div class="num">${money(s.stock_value)}</div>
+      <div class="sub">at current prices</div></div>
+    <div class="stat ${s.low_stock_count ? 'warn' : ''}"><div class="stat-icon">${STAT_ICONS.warn}</div>
+      <div class="label">Low Stock</div><div class="num">${s.low_stock_count}</div>
+      <div class="sub">${s.low_stock_count ? '<b>● Needs attention</b>' : 'All levels healthy'}</div></div>`;
   const banner = $('lowStockBanner');
   if (s.low_stock_count > 0) {
     banner.textContent = `⚠️ ${s.low_stock_count} item(s) at or below reorder level: ` +
@@ -135,23 +166,36 @@ function renderCategories(categories) {
   $('categoryList').innerHTML = categories.map((c) => `<option value="${esc(c)}">`).join('');
 }
 
+function statusOf(p) {
+  if (p.quantity === 0) return { cls: 'out', label: 'Out of Stock' };
+  if (p.low_stock) return { cls: 'low', label: 'Low Stock' };
+  return { cls: '', label: 'In Stock' };
+}
+
 function renderProducts() {
   $('emptyState').classList.toggle('hidden', state.products.length > 0);
+  $('productCount').textContent = state.products.length
+    ? `${state.products.length} shown` : 'None shown';
+  const maxQty = Math.max(1, ...state.products.map((p) => p.quantity));
   $('productList').innerHTML = state.products.map((p) => {
-    const badge = p.quantity === 0 ? '<span class="badge out">OUT OF STOCK</span>'
-      : p.low_stock ? '<span class="badge low">LOW STOCK</span>'
-      : `<span class="badge">${esc(p.category)}</span>`;
+    const st = statusOf(p);
+    const pct = Math.max(p.quantity ? 4 : 0, Math.round((p.quantity / maxQty) * 100));
     return `
     <article class="product ${p.low_stock ? 'low' : ''}">
-      <div class="head"><h3>${esc(p.name)}</h3>${badge}</div>
-      <div class="meta">
-        ${p.sku ? `SKU ${esc(p.sku)} · ` : ''}${esc(p.category)}${p.supplier ? ` · ${esc(p.supplier)}` : ''}<br>
-        ${money(p.price)} each · reorder at ${p.reorder_level} · value ${money(p.price * p.quantity)}
+      <div class="product-main">
+        <span class="thumb" aria-hidden="true">${esc((p.name || '?').trim().charAt(0).toUpperCase())}</span>
+        <div>
+          <h3>${esc(p.name)}</h3>
+          <div class="sku-line">${p.sku ? `SKU: ${esc(p.sku)}` : 'No SKU'}${p.supplier ? ` · ${esc(p.supplier)}` : ''}</div>
+        </div>
       </div>
-      <div class="qty-row">
-        <span class="qty ${p.quantity === 0 ? 'out' : p.low_stock ? 'low' : ''}">${p.quantity}</span>
-        <span class="muted">in stock</span>
+      <div class="cat-cell"><span class="cell-label">Category</span>${esc(p.category)}</div>
+      <div class="stock-cell"><span class="cell-label">Stock</span>
+        <div class="stock-top"><span class="qty ${st.cls}">${p.quantity}</span><span>reorder at ${p.reorder_level}</span></div>
+        <div class="bar" aria-hidden="true"><i class="${st.cls}" style="width:${pct}%"></i></div>
       </div>
+      <div class="price-cell"><span class="cell-label">Price</span>${money(p.price)}</div>
+      <div><span class="cell-label">Status</span><span class="badge ${st.cls}">${st.label}</span></div>
       <div class="actions">
         <button class="btn btn-primary btn-small" data-stock="${p.id}">Stock in/out</button>
         <button class="btn btn-small" data-edit="${p.id}">Edit</button>
@@ -161,14 +205,55 @@ function renderProducts() {
   }).join('');
 }
 
+// Side panels are derived from the products currently in view — no extra API.
+function renderOverview() {
+  const byCategory = new Map();
+  for (const p of state.products) {
+    const row = byCategory.get(p.category) || { units: 0, count: 0 };
+    row.units += p.quantity; row.count += 1;
+    byCategory.set(p.category, row);
+  }
+  const cats = [...byCategory.entries()]
+    .map(([name, r]) => ({ name, ...r }))
+    .sort((a, b) => b.units - a.units);
+  const totalUnits = cats.reduce((sum, c) => sum + c.units, 0);
+
+  if (!cats.length) {
+    $('stockOverview').innerHTML = '<p class="overview-empty">Add products and your stock levels will chart here.</p>';
+    $('categoryOverview').innerHTML = '<p class="overview-empty">No categories yet.</p>';
+    return;
+  }
+  const maxUnits = Math.max(1, ...cats.map((c) => c.units));
+  $('stockOverview').innerHTML = `
+    <div class="overview-bars">${cats.slice(0, 7).map((c, i) => `
+      <div class="col ${i === 0 ? 'peak' : ''}" title="${esc(c.name)}: ${c.units} units">
+        <i style="height:${Math.max(4, Math.round((c.units / maxUnits) * 100))}%"></i>
+        <span>${esc(c.name)}</span>
+      </div>`).join('')}
+    </div>
+    <div class="legend"><span><span class="dot"></span>Units by category</span></div>`;
+  $('categoryOverview').innerHTML = cats.slice(0, 5).map((c) => {
+    const pct = totalUnits ? Math.round((c.units / totalUnits) * 100) : 0;
+    return `<div class="cat-row">
+      <span class="name" title="${esc(c.name)}">${esc(c.name)}</span>
+      <span class="bar" aria-hidden="true"><i style="width:${pct}%"></i></span>
+      <span class="pct">${pct}%</span>
+    </div>`;
+  }).join('');
+}
+
 function renderMovements(movements) {
+  const icons = { in: '↓', out: '↑', adjust: '✎' };
   $('movementList').innerHTML = movements.length ? movements.map((m) => {
     const sign = m.change > 0 ? `+${m.change}` : `${m.change}`;
     const when = new Date(m.created_at.replace(' ', 'T') + 'Z').toLocaleString();
     return `<div class="movement">
-      <div><strong>${esc(m.product_name)}</strong>
-        <div class="sub">${esc(m.type)}${m.note ? ` · ${esc(m.note)}` : ''} · ${when} · stock after: ${m.quantity_after}</div></div>
-      <div class="change ${m.type}">${sign}</div>
+      <div class="movement-main">
+        <span class="move-icon ${esc(m.type)}" aria-hidden="true">${icons[m.type] || '•'}</span>
+        <div><strong>${esc(m.product_name)}</strong>
+          <div class="sub">${esc(m.type)}${m.note ? ` · ${esc(m.note)}` : ''} · ${when} · stock after: ${m.quantity_after}</div></div>
+      </div>
+      <div class="change ${esc(m.type)}">${sign}</div>
     </div>`;
   }).join('') : '<p class="muted">No movements yet.</p>';
 }

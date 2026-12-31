@@ -3,84 +3,176 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Inventory Manager</title>
+<title>Inventory Manager — Stock &amp; Products</title>
 <meta name="description" content="Track products, stock movements and low-stock alerts.">
+<meta name="theme-color" content="#04070c">
 <link rel="stylesheet" href="/styles.css">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%2322b8f0'/><path d='M50 18 78 34v32L50 82 22 66V34Z' fill='none' stroke='%2304070c' stroke-width='7' stroke-linejoin='round'/><path d='M22 34l28 16 28-16M50 50v32' fill='none' stroke='%2304070c' stroke-width='7' stroke-linejoin='round'/></svg>">
 </head>
 <body>
-<header class="topbar">
-  <div class="brand">📦 Inventory Manager</div>
-  <div id="userBox" class="user-box hidden">
-    <span id="userName"></span>
-    <button id="logoutBtn" class="btn btn-ghost btn-small">Log out</button>
-  </div>
-</header>
+<div class="ambient" aria-hidden="true"></div>
 
-<main class="container">
-  <!-- ============ AUTH VIEW ============ -->
-  <section id="authView" class="hidden">
-    <div class="hero">
-      <h1>Know your stock.<br>Never run out.</h1>
-      <p>Track products, record every stock in/out, and get alerted before items run low.</p>
+<div class="shell">
+  <!-- Icon rail (desktop) -->
+  <aside class="rail" aria-hidden="true">
+    <div class="rail-logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.7 21 7.5v9L12 21.3 3 16.5v-9Z"/><path d="m3 7.5 9 4.8 9-4.8M12 12.3v9"/></svg>
     </div>
-    <div class="card auth-card">
-      <div class="tabs">
-        <button id="tabLogin" class="tab active">Log in</button>
-        <button id="tabRegister" class="tab">Register</button>
+    <nav class="rail-nav">
+      <span class="rail-item active"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></span>
+      <span class="rail-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 10h8M8 14h5"/></svg></span>
+      <span class="rail-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.6 13.4 12 22 2 12V2h10Z"/><circle cx="7" cy="7" r="1.6" fill="currentColor" stroke="none"/></svg></span>
+      <span class="rail-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span>
+    </nav>
+    <div class="rail-foot">
+      <span class="rail-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></span>
+    </div>
+  </aside>
+
+  <div class="main-col">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.7 21 7.5v9L12 21.3 3 16.5v-9Z"/><path d="m3 7.5 9 4.8 9-4.8M12 12.3v9"/></svg>
+        </span>
+        <span class="brand-text">
+          <strong>Inventory <em>Manager</em></strong>
+          <small>Stock &amp; Products</small>
+        </span>
       </div>
-      <form id="authForm" novalidate>
-        <label id="nameField" class="field hidden">Name
-          <input id="authName" type="text" autocomplete="name" placeholder="Your name">
-        </label>
-        <label class="field">Email
-          <input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
-        </label>
-        <label class="field">Password
-          <input id="authPassword" type="password" autocomplete="current-password" placeholder="••••••••" required>
-        </label>
-        <p id="authError" class="error hidden"></p>
-        <button id="authSubmit" class="btn btn-primary btn-block" type="submit">Log in</button>
-      </form>
-      <button id="demoBtn" class="btn btn-block btn-demo">▶ Try the demo — one tap</button>
-      <p class="muted center">Demo: demo@inventory.app / demo1234</p>
-    </div>
-  </section>
 
-  <!-- ============ APP VIEW ============ -->
-  <section id="appView" class="hidden">
-    <div id="statsGrid" class="stats-grid"></div>
+      <nav class="pill-nav" id="pillNav" aria-label="Sections">
+        <button type="button" class="pill active" data-target="dashboardTop">Dashboard</button>
+        <button type="button" class="pill" data-target="productsSection">Products</button>
+        <button type="button" class="pill" data-target="movementsSection">Movements</button>
+      </nav>
 
-    <div id="lowStockBanner" class="alert hidden"></div>
+      <div id="userBox" class="user-box hidden">
+        <span class="avatar" id="userAvatar" aria-hidden="true">D</span>
+        <span id="userName"></span>
+        <button id="logoutBtn" class="btn btn-ghost btn-small">Log out</button>
+      </div>
+    </header>
 
-    <div class="toolbar">
-      <input id="searchInput" type="search" placeholder="🔍 Search name, SKU, supplier…">
-      <select id="categoryFilter"><option value="">All categories</option></select>
-      <select id="sortSelect">
-        <option value="recent">Newest</option>
-        <option value="name">Name A–Z</option>
-        <option value="quantity">Lowest stock</option>
-        <option value="value">Highest value</option>
-      </select>
-      <label class="check"><input type="checkbox" id="lowStockOnly"> Low stock only</label>
-    </div>
+    <main class="container">
+      <!-- ============ AUTH VIEW ============ -->
+      <section id="authView" class="hidden">
+        <div class="auth-grid">
+          <div class="hero">
+            <p class="eyebrow"><span></span> Stock dashboard</p>
+            <h1>Inventory<br><em>Manager</em></h1>
+            <p class="hero-sub">Track, manage and keep your stock up to date — every product, every movement, every low-stock alert in one clean place.</p>
+            <div class="hero-preview" aria-hidden="true">
+              <div class="preview-head"><span>Stock overview</span><span class="preview-chip">Live</span></div>
+              <div class="preview-bars">
+                <i style="--h:42%"></i><i style="--h:64%"></i><i style="--h:50%"></i>
+                <i class="peak" style="--h:92%"></i><i style="--h:70%"></i><i style="--h:56%"></i><i style="--h:48%"></i>
+              </div>
+              <div class="preview-row"><span class="dot"></span> In stock <b>Healthy levels</b></div>
+              <div class="preview-row"><span class="dot warn"></span> Low stock <b>Alerts before you run out</b></div>
+            </div>
+          </div>
 
-    <div class="section-head">
-      <h2>Products</h2>
-      <button id="addBtn" class="btn btn-primary btn-small">+ Add product</button>
-    </div>
-    <div id="productList" class="product-list"></div>
-    <p id="emptyState" class="muted center hidden">No products match. Add your first product!</p>
+          <div class="card auth-card">
+            <h2 class="auth-title">Welcome back</h2>
+            <p class="muted auth-sub">Log in to your stock dashboard, or try the demo in one tap.</p>
+            <div class="tabs" role="tablist">
+              <button id="tabLogin" class="tab active" type="button">Log in</button>
+              <button id="tabRegister" class="tab" type="button">Register</button>
+            </div>
+            <form id="authForm" novalidate>
+              <label id="nameField" class="field hidden">Name
+                <input id="authName" type="text" autocomplete="name" placeholder="Your name">
+              </label>
+              <label class="field">Email
+                <input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+              </label>
+              <label class="field">Password
+                <input id="authPassword" type="password" autocomplete="current-password" placeholder="••••••••" required>
+              </label>
+              <p id="authError" class="error hidden" role="alert"></p>
+              <button id="authSubmit" class="btn btn-primary btn-block" type="submit">Log in</button>
+            </form>
+            <div class="auth-divider"><span>or</span></div>
+            <button id="demoBtn" class="btn btn-block btn-demo" type="button">▶&nbsp; Try the demo — one tap</button>
+            <p class="muted center small demo-note">Demo: demo@inventory.app / demo1234</p>
+          </div>
+        </div>
+      </section>
 
-    <div class="section-head"><h2>Recent stock movements</h2></div>
-    <div id="movementList" class="movement-list"></div>
-  </section>
-</main>
+      <!-- ============ APP VIEW ============ -->
+      <section id="appView" class="hidden">
+        <div class="page-head" id="dashboardTop">
+          <div>
+            <h1 class="page-title">Inventory <em>Manager</em></h1>
+            <p class="page-sub"><span class="dash" aria-hidden="true"></span> Track, manage and keep your stock up to date.</p>
+          </div>
+          <button id="addBtn" class="btn btn-primary add-btn" type="button">+&nbsp; Add Product</button>
+        </div>
+
+        <div id="statsGrid" class="stats-grid"></div>
+
+        <div id="lowStockBanner" class="alert hidden" role="alert"></div>
+
+        <div class="toolbar" role="search">
+          <label class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <input id="searchInput" type="search" placeholder="Search products…" aria-label="Search name, SKU or supplier">
+          </label>
+          <select id="categoryFilter" aria-label="Category"><option value="">All categories</option></select>
+          <select id="sortSelect" aria-label="Sort products">
+            <option value="recent">Newest</option>
+            <option value="name">Name A–Z</option>
+            <option value="quantity">Lowest stock</option>
+            <option value="value">Highest value</option>
+          </select>
+          <label class="check"><input type="checkbox" id="lowStockOnly"><span>Low stock only</span></label>
+        </div>
+
+        <div class="content-grid">
+          <section class="panel products-panel" id="productsSection">
+            <div class="panel-head">
+              <h2>Products</h2>
+              <span class="panel-chip" id="productCount"></span>
+            </div>
+            <div class="table-head" aria-hidden="true">
+              <span>Product</span><span>Category</span><span>Stock</span><span>Price</span><span>Status</span><span></span>
+            </div>
+            <div id="productList" class="product-list"></div>
+            <p id="emptyState" class="empty hidden">No products match.<br><span>Add your first product to get started.</span></p>
+          </section>
+
+          <div class="side-col">
+            <section class="panel" aria-label="Stock overview">
+              <div class="panel-head"><h2>Stock Overview</h2><span class="panel-chip">Current view</span></div>
+              <div id="stockOverview"></div>
+            </section>
+            <section class="panel" aria-label="Top categories">
+              <div class="panel-head"><h2>Top Category</h2></div>
+              <div id="categoryOverview"></div>
+            </section>
+          </div>
+        </div>
+
+        <section class="panel movements-panel" id="movementsSection">
+          <div class="panel-head">
+            <h2>Recent Stock Movements</h2>
+            <span class="panel-chip">Latest activity</span>
+          </div>
+          <div id="movementList" class="movement-list"></div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="footer">Inventory Manager · Stock &amp; Products</footer>
+  </div>
+</div>
 
 <!-- ============ PRODUCT DIALOG ============ -->
 <dialog id="productDialog">
   <form id="productForm" method="dialog" novalidate>
     <h3 id="productDialogTitle">Add product</h3>
+    <p class="muted small dialog-sub">Keep name, SKU, category and reorder level tidy — stock history stays complete.</p>
     <label class="field">Name *
       <input id="pName" required placeholder="e.g. Wireless Mouse"></label>
     <div class="row">
@@ -101,7 +193,7 @@
     <label class="field">Supplier
       <input id="pSupplier" placeholder="Supplier name"></label>
     <p class="muted small" id="quantityHint">Stock changes after creation are recorded via Stock in/out, so history stays complete.</p>
-    <p id="productError" class="error hidden"></p>
+    <p id="productError" class="error hidden" role="alert"></p>
     <div class="dialog-actions">
       <button type="button" class="btn btn-ghost" data-close>Cancel</button>
       <button type="submit" class="btn btn-primary">Save</button>
@@ -113,17 +205,17 @@
 <dialog id="stockDialog">
   <form id="stockForm" method="dialog" novalidate>
     <h3 id="stockTitle">Adjust stock</h3>
-    <p class="muted" id="stockCurrent"></p>
+    <p class="muted dialog-sub" id="stockCurrent"></p>
     <div class="segmented" id="stockType">
-      <button type="button" data-type="in" class="seg active">⬇ Stock in</button>
-      <button type="button" data-type="out" class="seg">⬆ Stock out</button>
-      <button type="button" data-type="adjust" class="seg">✏️ Set exact</button>
+      <button type="button" data-type="in" class="seg active">↓ Stock in</button>
+      <button type="button" data-type="out" class="seg">↑ Stock out</button>
+      <button type="button" data-type="adjust" class="seg">✎ Set exact</button>
     </div>
     <label class="field"><span id="amountLabel">Units received</span>
       <input id="stockAmount" type="number" min="0" step="1" value="1" required></label>
     <label class="field">Note (optional)
       <input id="stockNote" placeholder="e.g. Supplier delivery / Sold 3 units"></label>
-    <p id="stockError" class="error hidden"></p>
+    <p id="stockError" class="error hidden" role="alert"></p>
     <div class="dialog-actions">
       <button type="button" class="btn btn-ghost" data-close>Cancel</button>
       <button type="submit" class="btn btn-primary">Apply</button>
@@ -131,7 +223,7 @@
   </form>
 </dialog>
 
-<div id="toast" class="toast hidden"></div>
+<div id="toast" class="toast hidden" role="status"></div>
 <script src="/app.js"></script>
 </body>
 </html>
